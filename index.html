@@ -61,6 +61,8 @@ nav{background:#140c1ff2}nav button{border-radius:0;border-top:2px solid transpa
 .duo .av{width:96px;height:96px;border:3px solid var(--acc)}
 .bar{border:1px solid #dcb87866;height:10px}.bar i{background:linear-gradient(90deg,var(--jade),var(--acc))}
 .item{text-align:left}.item small{display:block;color:var(--mut)}
+#mic{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;width:44px;height:44px;margin:0;padding:0;border-radius:50%;z-index:5;background:#221530}
+body.voz main{padding-top:calc(60px + env(safe-area-inset-top,0px))}
 </style>
 </head>
 <body>
@@ -269,7 +271,7 @@ const SB_URL='https://fjbkljauwyobthvbqsrc.supabase.co',SB_KEY='sb_publishable_k
 let N=null,sb=null; // N = sessão online
 const uid=()=>Math.random().toString(36).slice(2,10);
 const clean=p=>({name:String(p?.name||'?').slice(0,20),gender:p?.gender==='m'?'m':'f',photo:/^data:image\/jpeg;base64,[\w+\/=]+$/.test(p?.photo)?p.photo:''});
-function leave(){if(!N)return;voiceOff();document.getElementById('mic')?.remove();clearInterval(N.beat);sb.removeChannel(N.ch);N=null;home()}
+function leave(){if(!N)return;voiceOff();document.getElementById('mic')?.remove();document.body.classList.remove('voz');clearInterval(N.beat);sb.removeChannel(N.ch);N=null;home()}
 const wait=(t,extra='')=>{view(`<h2>${t}</h2>${extra}<button id="x">Sair da sala</button>`);$('#x').onclick=leave};
 function online(){
  const p=S.players[0]||{name:'',gender:''};let g=p.gender;
@@ -375,11 +377,10 @@ function render(){
 // ===== Voz (WebRTC; sinais pelo Supabase) =====
 let V=null;
 function voiceButton(){
- const b=document.createElement('button');b.id='mic';b.textContent='🎤 Ligar microfone';
- b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:auto;min-width:220px;z-index:5;background:#221530';
+ const b=document.createElement('button');b.id='mic';b.textContent='🎤';b.setAttribute('aria-label','Ligar microfone');document.body.classList.add('voz');
  b.onclick=()=>V?voiceOff():voiceOn();document.body.appendChild(b);
 }
-const label=t=>{const b=document.getElementById('mic');if(b)b.textContent=t};
+const label=t=>{const b=document.getElementById('mic');if(!b)return;b.textContent=t.startsWith('🔴')?'🔴':t.startsWith('🎤 Liga')?'🎤':/bloqueado|falhou/.test(t)?'⚠️':'⏳';b.title=t;b.setAttribute('aria-label',t)};
 const sig=m=>N&&N.ch.send({type:'broadcast',event:'rtc',payload:{...m,id:N.id,to:N.host?N.peer:undefined}});
 async function voiceOn(){
  const v=V={pc:null,sid:'',at:0,stream:null,audio:new Audio()};v.audio.autoplay=true;
