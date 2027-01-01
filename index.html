@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>No Escuro</title>
+<meta name="theme-color" content="#0b070d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0b14;--card:#1a1626;--line:#332c49;--txt:#f2eefc;--mut:#9d94b8;--acc:#b072ff;--pink:#ff6fa5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,sans-serif}
+main{max-width:430px;margin:0 auto;padding:24px 16px 48px;text-align:center}
+h1{font-size:2.2rem;margin:32px 0 4px}h2{margin:8px 0}
+p{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+button,input,textarea{font:inherit;color:var(--txt);width:100%;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:13px;margin:6px 0}
+button{cursor:pointer}
+button.main{background:linear-gradient(90deg,var(--acc),var(--pink));border:0;color:#14091f;font-weight:700}
+button.on{border-color:var(--acc);background:#3a2763}
+.row{display:flex;gap:8px}
+.av{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:1.8rem;border:2px solid var(--acc)}
+.q{font-size:1.3rem;font-weight:600;color:var(--txt)}
+.tag{color:var(--pink);font-size:.85rem;font-weight:700}
+.bar{height:6px;background:var(--line);border-radius:9px}.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.ans{white-space:pre-wrap;overflow-wrap:anywhere}
+/* luxo */
+:root{--bg:#0b070d;--card:#17101a;--line:#3a2a38;--txt:#f7efe6;--mut:#ac9ba6;--acc:#d9b477;--pink:#c9748a}
+body{background:radial-gradient(120% 60% at 50% 0,#2a1226 0,#0b070d 65%) fixed;min-height:100vh;-webkit-tap-highlight-color:transparent}
+main{padding-bottom:110px;animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+h1,h2,.q{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600}
+h1{font-size:3.2rem;color:var(--acc);letter-spacing:.02em}h2{font-size:1.9rem}.q{font-size:1.6rem}
+.card{background:linear-gradient(160deg,#1e1421,#130d16);box-shadow:0 14px 40px #0008}
+button{border-radius:999px;transition:transform .15s}button:active{transform:scale(.97)}
+button.main{background:linear-gradient(100deg,#b8925a,#f0d8a8,#b8925a);letter-spacing:.04em}
+button.on{background:#4a2238}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#0f0a11ee;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav button{max-width:130px;border:0;background:none;color:var(--mut);font-size:.8rem;margin:0}
+nav button.on{color:var(--acc);background:none}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left}
+.set button{width:auto;min-width:90px}
+input[type=range]{padding:0;accent-color:var(--acc)}
+@media(prefers-reduced-motion:reduce){main{animation:none}}
+/* tema imperial */
+:root{--bg:#120a1c;--card:#221530;--line:#55395f;--txt:#f6ecdd;--mut:#bba9c2;--acc:#dcb878;--pink:#9a52a8;--jade:#2f8f7a}
+body{background:radial-gradient(110% 55% at 50% 0,#4a1230 0,#1a0d27 55%,#100918 100%) fixed}
+h2{color:var(--acc)}h2::after{content:'──  ✦  ──';display:block;font-size:.8rem;opacity:.7}
+button.main{background:linear-gradient(95deg,#c79c63,#e9c99a 35%,#9a52a8);border:1px solid #f0d8a8;border-radius:12px;color:#fff;text-shadow:0 1px 3px #0009}
+button{border-radius:12px}
+nav{background:#140c1ff2}nav button{border-radius:0;border-top:2px solid transparent}nav button.on{border-top-color:var(--acc)}
+.card{border-color:#dcb87855}
+.frame{border:1px solid var(--acc);outline:1px solid #dcb87855;outline-offset:4px;margin:18px 4px}
+.hero{width:100%;display:block;border-radius:20px;border:1px solid #dcb87866}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo .card:last-child{border-color:var(--jade);background:linear-gradient(160deg,#143a38,#17202a)}
+.duo .av{width:96px;height:96px;border:3px solid var(--acc)}
+.bar{border:1px solid #dcb87866;height:10px}.bar i{background:linear-gradient(90deg,var(--jade),var(--acc))}
+.item{text-align:left}.item small{display:block;color:var(--mut)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav" hidden></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const KEY='noescuro-v1';
+const app=document.getElementById('app');
+let S={players:[null,null],game:null};
+
+try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let timer=null;
+function view(html,tab){
+ clearInterval(timer);app.innerHTML=html;scrollTo(0,0);
+ app.style.animation='none';app.offsetWidth;app.style.animation='';
+ const nav=document.getElementById('nav');nav.hidden=!tab;
+ if(!tab)return;
+ nav.innerHTML=[['home','✦<br>Início'],['room','♡<br>Sala'],['settings','⚙<br>Ajustes']].map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
+ nav.querySelectorAll('button').forEach(b=>b.onclick=()=>({home,room:enter,settings})[b.dataset.t]());
+}
+const $=s=>app.querySelector(s);
+const $$=s=>[...app.querySelectorAll(s)];
+const av=p=>p.photo?`<img class="av" src="${p.photo}" alt="">`:`<span class="av">${p.gender==='m'?'👨':'👩'}</span>`;
+
+// Modos: E=Espelho, C=Mente Colmeia, T=Termômetro, R=Relâmpago
+const MODES={E:['Espelho','Responda sobre você.'],C:['Mente Colmeia','Adivinhe o que {n} responderia.'],T:['Termômetro','Dê nota de 1 a 5 e explique em voz alta.'],R:['Desafio Relâmpago','Resposta curta em 20 segundos.']};
+// [masculino|feminino] concorda com o gênero do OUTRO jogador
+const BLOCKS=[
+['Leve & Dia a Dia',[
+['E','Qual mania sua você sabe que irrita?'],['C','Qual comida {n} escolheria para hoje à noite?'],['R','Um apelido secreto que combina com [ele|ela]?'],['E','Como é o seu domingo perfeito?'],['C','Se [ele|ela] pudesse cancelar um compromisso hoje, qual seria?'],['T','O quanto vocês combinam no horário de dormir?'],['R','Qual foi o momento mais engraçado de vocês?'],['C','O que deixa [ele|ela] de bom humor na hora?']]],
+['Relacionamento',[
+['E','Qual é o seu maior gatilho de estresse no fim da semana?'],['E','Como você mais gosta de receber carinho?'],['C','Quando está chatead[o|a], o que [ele|ela] mais quer de você?'],['T','O quanto a divisão das tarefas está justa?'],['E','Que pequeno gesto faz você se sentir amado ou amada?'],['T','O quanto vocês têm tempo de qualidade juntos?'],['C','O que [ele|ela] mudaria na rotina de vocês?'],['R','Uma coisa que você admira [nele|nela]?']]],
+['Profunda & Valores',[
+['E','Qual medo você quase nunca conta para ninguém?'],['T','O quanto vocês estão alinhados sobre os próximos 2 anos?'],['E','O que significa segurança financeira para você?'],['C','Qual é o maior sonho [dele|dela] hoje?'],['E','Qual limite seu precisa ser sempre respeitado?'],['E','Quando você se sentiu mais apoiado ou apoiada por [ele|ela]?'],['T','O quanto é fácil para você falar sobre problemas?'],['C','O que [ele|ela] mais teme no futuro de vocês?']]],
+['Íntima & Desejos',[
+['E','Em que momento você se sentiu mais atraíd[o|a] por [ele|ela]?'],['R','Um lugar onde você quer ganhar um beijo?'],['C','O que mais faz [ele|ela] se sentir desejad[o|a]?'],['T','O quanto você se sente à vontade para falar de desejos?'],['E','Qual fantasia ou ideia de encontro você quer viver a dois?'],['E','Que tipo de toque você mais gosta?'],['C','Como seria a noite romântica ideal para [ele|ela]?'],['E','O que você quer que nunca mude entre vocês?']]]];
+const Q=BLOCKS.flatMap(([name,list])=>list.map(([m,t])=>({block:name,m,t})));
+
+function fmt(t,other){const f=other.gender==='f';return t.replace(/\[([^|\]]*)\|([^\]]*)\]/g,(_,a,b)=>f?b:a).replace('{n}',esc(other.name))}
+
+const HERO='<svg class="hero" viewBox="0 0 360 220" role="img" aria-label="Lua e lanternas"><rect width="360" height="220" rx="20" fill="#2a1038"/><circle cx="180" cy="95" r="58" fill="#f2dcae"/><circle cx="205" cy="80" r="52" fill="#2a1038"/><path d="M55 0V40" stroke="#dcb878"/><ellipse cx="55" cy="64" rx="20" ry="25" fill="#b8324a" stroke="#dcb878" stroke-width="2"/><path d="M45 40h20M45 89h20M55 89v22" stroke="#dcb878" stroke-width="3"/><path d="M305 0V65" stroke="#dcb878"/><ellipse cx="305" cy="89" rx="20" ry="25" fill="#b8324a" stroke="#dcb878" stroke-width="2"/><path d="M295 65h20M295 114h20M305 114v22" stroke="#dcb878" stroke-width="3"/><path d="M0 190Q60 150 120 185T240 180T360 170V220H0Z" fill="#17423e"/><path d="M0 205Q90 180 180 205T360 195V220H0Z" fill="#100918"/></svg>';
+function enter(){!S.players[0]?profile(0):!S.players[1]?profile(1):room()}
+function home(){
+ view(`<h1>✦ No Escuro</h1>${HERO}<p class="q">Duas respostas. Uma revelação.</p>
+ <div class="card"><div class="q">32 perguntas para se descobrirem de novo</div><p>Do cotidiano aos desejos, em 4 níveis.</p></div>
+ <button class="main" id="go">Começar a noite</button>
+ <button id="on">📱📱 Jogar em dois celulares</button>`,'home');
+ $('#go').onclick=enter;$('#on').onclick=online;
+}
+
+const cfg=()=>S.cfg||(S.cfg={music:true,vol:40,vibe:true,timer:true});
+function settings(){
+ const c=cfg();
+ const sw=(k,l)=>`<div class="card set"><span>${l}</span><button data-k="${k}" class="${c[k]?'on':''}">${c[k]?'Ligado':'Desligado'}</button></div>`;
+ view(`<h2>Ajustes</h2>${sw('music','Música romântica')}
+ <div class="card"><label for="vol">Volume da música</label><input type="range" id="vol" min="0" max="100" value="${c.vol}"></div>
+ ${sw('vibe','Vibração')}${sw('timer','Cronômetro relâmpago')}
+ ${S.players.map((p,i)=>p?`<button data-p="${i}">Editar perfil: ${esc(p.name)}</button>`:'').join('')}
+ <button id="wipe">Apagar todos os dados</button>`,'settings');
+ $$('[data-k]').forEach(b=>b.onclick=()=>{c[b.dataset.k]=!c[b.dataset.k];save();music();settings()});
+ $('#vol').oninput=e=>{c.vol=+e.target.value;save();music()};
+ $$('[data-p]').forEach(b=>b.onclick=()=>profile(+b.dataset.p));
+ $('#wipe').onclick=()=>{if(confirm('Apagar perfis e partida?')){S={players:[null,null],game:null,cfg:c};save();home()}};
+}
+
+// Música gerada no próprio aparelho (sem arquivo externo)
+let ac,gain,loop,step=0;
+const CHORDS=[[48,55,64,71],[45,52,60,67],[41,48,57,64],[43,50,59,64]];
+function note(m,t,dur,v){
+ const o=ac.createOscillator(),g=ac.createGain();
+ o.frequency.value=440*2**((m-69)/12);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(1.2,dur/3));g.gain.linearRampToValueAtTime(0,t+dur);
+ o.connect(g).connect(gain);o.start(t);o.stop(t+dur);
+}
+function bar(){
+ const c=CHORDS[step++%4],t=ac.currentTime+.05;
+ c.forEach(m=>note(m,t,5,.05));
+ [0,1,2,3,2,1].forEach((k,i)=>note(c[k]+12,t+i*.75,1.8,.07));
+}
+function music(){
+ const c=cfg();
+ if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();gain=ac.createGain();gain.connect(ac.destination)}
+ gain.gain.value=c.vol/100;
+ if(c.music&&!document.hidden){ac.resume();if(!loop){bar();loop=setInterval(bar,4500)}}
+ else{clearInterval(loop);loop=null;ac.suspend()}
+}
+addEventListener('click',e=>{music();if(cfg().vibe&&e.target.closest('button'))navigator.vibrate?.(12)});
+document.addEventListener('visibilitychange',()=>{if(ac)music()});
+
+function profile(i){
+ const p=S.players[i]||{name:'',gender:'',photo:''};
+ let gender=p.gender,photo=p.photo;
+ view(`<h2>Perfil do jogador ${i+1}</h2>
+ <div id="pv">${photo?`<img class="av" src="${photo}" alt="">`:'<span class="av">📷</span>'}</div>
+ <p>Foto (opcional)</p><input type="file" id="ph" accept="image/*">
+ <input id="nm" maxlength="20" placeholder="Nome ou apelido" value="${esc(p.name)}">
+ <p>Gênero</p><div class="row"><button data-g="m">Homem</button><button data-g="f">Mulher</button></div>
+ <p id="err"></p><button class="main" id="ok">Salvar</button>`);
+ const mark=()=>$$('[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===gender));
+ mark();
+ $$('[data-g]').forEach(b=>b.onclick=()=>{gender=b.dataset.g;mark()});
+ $('#ph').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+   const c=document.createElement('canvas');c.width=c.height=256;
+   const s=Math.min(img.width,img.height);
+   c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);
+   photo=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(url);
+   $('#pv').innerHTML=`<img class="av" src="${photo}" alt="">`;
+  };
+  img.onerror=()=>{$('#err').textContent='Não consegui abrir essa imagem.'};
+  img.src=url;
+ };
+ $('#ok').onclick=()=>{
+  const name=$('#nm').value.trim();
+  if(!name||!gender){$('#err').textContent='Preencha o nome e escolha o gênero.';return}
+  S.players[i]={name,gender,photo};save();
+  !S.players[1]?profile(1):room();
+ };
+}
+
+const duo=()=>`<div class="duo">${S.players.map((p,i)=>`<div class="card">${av(p)}<div><b>Jogador ${i+1}</b></div><small>(${esc(p.name)})</small></div>`).join('')}</div>`;
+
+function start(i){if(S.game&&!confirm('Apagar a partida salva?'))return;S.game={i,ans:[],match:0,judged:0,skip:0};save();ask()}
+function room(){
+ const g=S.game;
+ view(`<h2>Sala do casal</h2>${duo()}
+ ${g?`<div class="card"><p>⚔ Partida em andamento · ${g.i+1}/32</p><div class="bar"><i style="width:${(g.i+1)/32*100}%"></i></div><button class="main" id="cont">Continuar<br><small>(Pergunta ${g.i+1} de 32)</small></button></div>`:''}
+ <button class="${g?'item':'main'}" id="new">⇄ Nova partida</button>
+ <button class="item" id="cat">◇ Escolher categoria<small>Leve, Relacionamento, Profunda, Íntima</small></button>`,'room');
+ if(g)$('#cont').onclick=ask;
+ $('#new').onclick=()=>start(0);$('#cat').onclick=categories;
+}
+function categories(){
+ view(`<h2>Categorias</h2><p>A partida começa no nível escolhido e segue até o fim.</p>${BLOCKS.map(([n],i)=>`<button class="item" data-c="${i}">${n}<small>Perguntas ${i*8+1} a ${i*8+8}</small></button>`).join('')}`,'room');
+ $$('[data-c]').forEach(b=>b.onclick=()=>start(b.dataset.c*8));
+}
+
+function head(){const i=S.game.i,q=Q[i];return `<div class="bar"><i style="width:${(i+1)/32*100}%"></i></div><p class="tag">${q.block} · ${i+1}/32 · ${MODES[q.m][0]}</p>`}
+
+function ask(){
+ const who=S.game.ans.length;
+ if(who===2)return reveal();
+ const me=S.players[who];
+ view(`${head()}<h2>Passe o celular para ${esc(me.name)}</h2>${av(me)}<p>Sem espiar!</p><button class="main" id="go">Sou ${esc(me.name)}</button><button id="skip">Pular / conversar depois</button><button id="out">Sair</button>`);
+ $('#go').onclick=()=>answer(who);
+ $('#skip').onclick=()=>{S.game.skip++;next()};
+ $('#out').onclick=room;
+}
+
+function answer(who){
+ const q=Q[S.game.i],other=S.players[1-who];
+ const input=q.m==='T'?`<div class="row">${[1,2,3,4,5].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>`:`<textarea id="tx" rows="4" maxlength="300" placeholder="Sua resposta"></textarea>`;
+ view(`${head()}<div class="card frame"><div class="q">${fmt(q.t,other)}</div><p>${fmt(MODES[q.m][1],other)}</p></div><p id="clock"></p>${input}<button class="main" id="send">Enviar escondido</button>`);
+ let val='';
+ $$('[data-n]').forEach(b=>b.onclick=()=>{val=b.dataset.n;$$('[data-n]').forEach(x=>x.classList.toggle('on',x===b))});
+ if(q.m==='R'&&cfg().timer){let s=20;const tick=()=>{$('#clock').textContent=s>0?`⏱ ${s}s`:'⏱ Tempo! Envie já.';s--};tick();timer=setInterval(tick,1000)}
+ $('#send').onclick=()=>{
+  const v=q.m==='T'?val:$('#tx').value.trim();
+  if(!v)return;
+  S.game.ans.push(v);save();
+  ask();
+ };
+}
+
+function reveal(){
+ const q=Q[S.game.i],a=S.game.ans;
+ view(`${head()}<h2>Os dois responderam</h2><button class="main" id="r">Revelar juntos</button>`);
+ $('#r').onclick=()=>{
+  const cards=S.players.map((p,i)=>`<div class="card">${av(p)}<div><b>${esc(p.name)}</b></div><p class="q">${fmt(q.t,S.players[1-i])}</p><div class="ans">${esc(a[i])}</div></div>`).join('');
+  const judge=q.m==='T'?`<p>${a[0]===a[1]?'Mesma nota! 💜':'Notas diferentes. Conversem.'}</p><button class="main" id="nx">Continuar</button>`
+   :`<p>${q.m==='C'?'Cada um confirma o palpite do outro. Acertaram?':'Combinou?'}</p><div class="row"><button id="y">💜 Sim</button><button id="no">Não</button></div>`;
+  view(`${head()}${cards}${judge}`);
+  const done=hit=>{S.game.judged++;if(hit)S.game.match++;next()};
+  if(q.m==='T')$('#nx').onclick=()=>done(a[0]===a[1]);
+  else{$('#y').onclick=()=>done(true);$('#no').onclick=()=>done(false)}
+ };
+}
+
+function next(){
+ S.game.i++;S.game.ans=[];save();
+ if(S.game.i>=32)return summary();
+ if(S.game.i%8===0)return pause();
+ ask();
+}
+
+function pause(){
+ view(`<h2>Prontos para subir de nível?</h2><p>Próximo: ${Q[S.game.i].block}</p><p id="clock"></p><button class="main" id="go">Bora</button><button id="later">Continuar outro dia</button>`);
+ let s=30;const tick=()=>{$('#clock').textContent=s>0?`${s}s para respirar`:'Quando quiserem.';s--};tick();timer=setInterval(tick,1000);
+ $('#go').onclick=ask;$('#later').onclick=room;
+}
+
+function summary(){
+ const g=S.game,pct=g.judged?Math.round(g.match/g.judged*100):0;
+ S.game=null;save();
+ view(`<h2>Fim da partida</h2>${duo()}<div class="card"><h1>${pct}%</h1><p>de afinidade (${g.match} de ${g.judged}). Puladas: ${g.skip}.</p></div><button class="main" id="go">Voltar à sala</button>`);
+ $('#go').onclick=room;
+}
+
+// ===== Dois celulares (Supabase Realtime) =====
+const SB_URL='https://fjbkljauwyobthvbqsrc.supabase.co',SB_KEY='sb_publishable_kzOysG_AoSUEM0t3zrXPpw_PakiYJbg';
+let N=null,sb=null; // N = sessão online
+const uid=()=>Math.random().toString(36).slice(2,10);
+const clean=p=>({name:String(p?.name||'?').slice(0,20),gender:p?.gender==='m'?'m':'f',photo:/^data:image\/jpeg;base64,[\w+\/=]+$/.test(p?.photo)?p.photo:''});
+function leave(){if(!N)return;clearInterval(N.beat);sb.removeChannel(N.ch);N=null;home()}
+const wait=(t,extra='')=>{view(`<h2>${t}</h2>${extra}<button id="x">Sair da sala</button>`);$('#x').onclick=leave};
+function online(){
+ const p=S.players[0]||{name:'',gender:''};let g=p.gender;
+ view(`<h2>Dois celulares</h2><input id="nm" maxlength="20" placeholder="Seu nome" value="${esc(p.name)}">
+ <div class="row"><button data-g="m">Homem</button><button data-g="f">Mulher</button></div>
+ <button class="main" id="mk">Criar sala</button><input id="cd" maxlength="6" placeholder="Código da sala" autocapitalize="characters"><button id="en">Entrar na sala</button><p id="err"></p><button id="x">Voltar</button>`);
+ const mark=()=>$$('[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===g));mark();
+ $$('[data-g]').forEach(b=>b.onclick=()=>{g=b.dataset.g;mark()});
+ const go=host=>{
+  const name=$('#nm').value.trim(),code=host?Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join(''):$('#cd').value.trim().toUpperCase();
+  const err=t=>$('#err').textContent=t;
+  if(!name||!g)return err('Preencha nome e gênero.');
+  if(code.length!==6)return err('Código tem 6 letras/números.');
+  if(!window.supabase)return err('Sem internet. Recarregue a página.');
+  connect(host,code,{name,gender:g,photo:S.players[0]?.photo||''});
+ };
+ $('#mk').onclick=()=>go(true);$('#en').onclick=()=>go(false);$('#x').onclick=home;
+}
+function connect(host,code,me){
+ sb=sb||supabase.createClient(SB_URL,SB_KEY);
+ const ch=sb.channel('noescuro-'+code);
+ N={ch,host,code,me:host?0:1,id:uid(),peer:null,players:host?[me,null]:null,profile:me,key:'',pend:null,
+  g:{v:1,i:0,ans:[null,null],match:0,judged:0,skip:0}};
+ if(!host)N.g.v=0;
+ ch.on('broadcast',{event:'g'},({payload})=>host?fromGuest(payload):fromHost(payload));
+ ch.subscribe(s=>{
+  if(!N||N.ch!==ch)return;
+  if(s==='SUBSCRIBED'){
+   if(host)render();else{wait('Procurando a sala…','<p>Confira o código se demorar.</p>');ping()}
+  }else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')wait('Falha na conexão','<p>Verifique a internet.</p>');
+ });
+ if(!host)N.beat=setInterval(ping,2000);
+ wait('Conectando…');
+}
+const send=payload=>N.ch.send({type:'broadcast',event:'g',payload});
+// convidado: repete o pedido até o anfitrião confirmar
+function ping(){send({id:N.id,v:N.g.v,p:N.players?undefined:N.profile,a:N.pend})}
+// anfitrião: manda estado sem revelar respostas antes da hora
+function push(full){
+ const g=N.g,both=g.ans[0]!==null&&g.ans[1]!==null;
+ send({to:N.peer,players:full?N.players:undefined,g:{...g,ans:both?g.ans:g.ans.map(a=>a===null?null:true)}});
+}
+function fromGuest(m){
+ if(!N.peer){if(!m.p)return;N.peer=m.id;N.players[1]=clean(m.p);render()}
+ if(m.id!==N.peer){if(!m.p)return;N.peer=m.id;N.players[1]=clean(m.p);render();return push(true)}
+ if(m.a)apply(1,m.a);
+ if(m.v===0)push(true);else if(m.v!==N.g.v)push();
+}
+function fromHost(m){
+ if(m.to!==N.id)return;
+ if(m.players)N.players=m.players.map(clean);
+ if(!N.players)return;
+ N.g=m.g;
+ const a=N.pend;
+ if(a&&(a.i!==N.g.i||(a.t==='ans'&&N.g.ans[1]!==null)))N.pend=null;
+ render();
+}
+function apply(who,a){
+ const g=N.g;if(a.i!==g.i||g.i>=32)return;
+ const both=g.ans[0]!==null&&g.ans[1]!==null;
+ const nx=()=>{g.i++;g.ans=[null,null]};
+ if(a.t==='ans'&&g.ans[who]===null)g.ans[who]=String(a.x).slice(0,300);
+ else if(a.t==='skip'&&!both){g.skip++;nx()}
+ else if(a.t==='judge'&&both){g.judged++;if(a.x===true)g.match++;nx()}
+ else return;
+ g.v++;push();render();
+}
+function act(t,x){
+ const a={t,x,i:N.g.i};
+ if(N.host)return apply(0,a);
+ N.pend=a;ping();
+}
+function render(){
+ const g=N.g,me=N.me,P=N.players;
+ if(!P[1])return wait('Sala criada',`<p>Passe este código:</p><h1>${N.code}</h1><p>Aguardando o par…</p>`);
+ const mine=g.ans[me]!==null,both=g.ans[0]!==null&&g.ans[1]!==null;
+ const key=[g.i,mine,both].join();if(key===N.key)return;N.key=key;
+ if(g.i>=32){
+  view(`<h2>Fim da partida</h2><div class="card"><h1>${g.judged?Math.round(g.match/g.judged*100):0}%</h1><p>de afinidade (${g.match} de ${g.judged}). Puladas: ${g.skip}.</p></div><button class="main" id="x">Sair</button>`);
+  $('#x').onclick=leave;return;
+ }
+ const q=Q[g.i],other=P[1-me];
+ const hd=`<div class="bar"><i style="width:${(g.i+1)/32*100}%"></i></div><p class="tag">${q.block} · ${g.i+1}/32 · ${MODES[q.m][0]}</p>`;
+ if(both){
+  const cards=P.map((p,i)=>`<div class="card">${av(p)}<div><b>${esc(p.name)}</b></div><p class="q">${fmt(q.t,P[1-i])}</p><div class="ans">${esc(g.ans[i])}</div></div>`).join('');
+  view(`${hd}${cards}${q.m==='T'?`<button class="main" id="y">Continuar</button>`:`<p>Combinou?</p><div class="row"><button id="y">💜 Sim</button><button id="no">Não</button></div>`}<button id="x">Sair da sala</button>`);
+  $('#y').onclick=()=>act('judge',q.m==='T'?g.ans[0]===g.ans[1]:true);
+  if($('#no'))$('#no').onclick=()=>act('judge',false);
+  $('#x').onclick=leave;return;
+ }
+ if(mine)return wait('Resposta enviada 🤫',`<p>Aguardando ${esc(other.name)}…</p>`);
+ const input=q.m==='T'?`<div class="row">${[1,2,3,4,5].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>`:`<textarea id="tx" rows="4" maxlength="300" placeholder="Sua resposta"></textarea>`;
+ view(`${hd}<div class="card frame"><div class="q">${fmt(q.t,other)}</div><p>${fmt(MODES[q.m][1],other)}</p></div><p id="clock"></p>${input}<button class="main" id="send">Enviar escondido</button><button id="skip">Pular / conversar depois</button><button id="x">Sair da sala</button>`);
+ let val='';
+ $$('[data-n]').forEach(b=>b.onclick=()=>{val=b.dataset.n;$$('[data-n]').forEach(x=>x.classList.toggle('on',x===b))});
+ if(q.m==='R'&&cfg().timer){let s=20;const tick=()=>{$('#clock').textContent=s>0?`⏱ ${s}s`:'⏱ Tempo! Envie já.';s--};tick();timer=setInterval(tick,1000)}
+ $('#send').onclick=()=>{const v=q.m==='T'?val:$('#tx').value.trim();if(!v)return;$('#send').textContent='Enviando…';act('ans',v)};
+ $('#skip').onclick=()=>act('skip');$('#x').onclick=leave;
+}
+
+home();
+</script>
+</body>
+</html>
